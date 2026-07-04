@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/* WebDev Pro "Aurora" theme — deep slate glass with a cyan accent.   */
+/* Everything is scoped to the ShadowRoot via :host.                  */
+/* ------------------------------------------------------------------ */
+
+:host {
+  --wdp-accent: #22d3ee;
+  --wdp-accent-strong: #06b6d4;
+  --wdp-accent-soft: rgba(34, 211, 238, 0.14);
+  --wdp-accent-glow: rgba(34, 211, 238, 0.45);
+  --wdp-ok: #34d399;
+  --wdp-guide: rgba(251, 113, 133, 0.75);
+  --wdp-select: #22c55e;
+  --wdp-select-soft: rgba(34, 197, 94, 0.18);
+  --wdp-select-glow: rgba(34, 197, 94, 0.4);
+  --wdp-select-guide: rgba(34, 197, 94, 0.6);
+  --wdp-panel-bg: rgba(13, 17, 26, 0.88);
+  --wdp-panel-border: rgba(148, 163, 184, 0.14);
+  --wdp-raised: rgba(148, 163, 184, 0.07);
+
+  all: initial;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #c6ccd8;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wdp-glass {
+  background: var(--wdp-panel-bg);
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  border: 1px solid var(--wdp-panel-border);
+  box-shadow:
+    0 20px 50px -12px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.wdp-accent-text {
+  color: var(--wdp-accent);
+}
+
+.wdp-active-tool {
+  background: var(--wdp-accent-soft);
+  color: var(--wdp-accent);
+  box-shadow:
+    0 0 14px -2px var(--wdp-accent-glow),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.wdp-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--wdp-ok);
+  box-shadow: 0 0 8px 1px rgba(52, 211, 153, 0.75);
+  animation: wdp-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes wdp-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.wdp-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(148, 163, 184, 0.08);
+  font-family: JetBrains Mono, SFMono-Regular, Consolas, monospace;
+  font-size: 10px;
+  color: #a8b0c0;
+}
+
+.wdp-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+}
+.wdp-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.wdp-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 8px;
+}
+.wdp-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.wdp-fade-in {
+  animation: wdp-fade 160ms ease-out;
+}
+
+@keyframes wdp-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

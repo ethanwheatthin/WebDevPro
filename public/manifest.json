@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "WebDev Pro",
+  "version": "0.1.0",
+  "description": "All-in-one web development multi-tool: CSS inspector, responsive viewer, color palette, asset explorer, and typography audit.",
+  "action": {
+    "default_title": "Toggle WebDev Pro"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "permissions": ["storage", "declarativeNetRequest"],
+  "host_permissions": ["<all_urls>"],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "frame_embedding",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  },
+  "commands": {
+    "toggle-ui": {
+      "suggested_key": {
+        "default": "Alt+Shift+W"
+      },
+      "description": "Toggle the WebDev Pro overlay"
+    }
+  }
+}
