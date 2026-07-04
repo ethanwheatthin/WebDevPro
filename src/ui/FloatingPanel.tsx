@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useDraggable } from "../hooks/useDraggable";
 import { PinIcon, XIcon } from "./Icons";
-import type { ToolDef } from "./Toolbar";
+import type { ToolDef } from "./registry";
 
 interface FloatingPanelProps {
   tool: ToolDef;
@@ -20,7 +20,7 @@ export default function FloatingPanel({
   children,
 }: FloatingPanelProps) {
   const { pos, onDragHandlePointerDown } = useDraggable({
-    x: wide ? 60 : Math.max(window.innerWidth - 460, 24),
+    x: wide ? 80 : Math.max(window.innerWidth - 460, 24),
     y: wide ? 48 : 80,
   });
   // Pinned (default) = fixed: stays put while the page scrolls underneath.
@@ -35,7 +35,7 @@ export default function FloatingPanel({
       style={{
         position: pinned ? "fixed" : "absolute",
         zIndex: 9000,
-        left: pos.x,
+        left: pos.x - 50,
         top: pinned ? pos.y : pos.y + window.scrollY,
         width: wide ? "min(1180px, calc(100vw - 140px))" : 400,
         height: wide ? "min(760px, calc(100vh - 96px))" : 560,

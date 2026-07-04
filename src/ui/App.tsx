@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { HOST_ID } from "../content/index";
-import Toolbar, { TOOLS, type ToolId } from "./Toolbar";
+import Toolbar from "./Toolbar";
 import FloatingPanel from "./FloatingPanel";
-import CssInspector from "../tools/CssInspector";
-import ResponsiveViewer from "../tools/ResponsiveViewer";
-import ColorPalette from "../tools/ColorPalette";
-import AssetExplorer from "../tools/AssetExplorer";
-import TypographyAudit from "../tools/TypographyAudit";
+import Launcher from "./Launcher";
+import { TOOLS, TOOL_COMPONENTS, type ToolId } from "./registry";
 import SettingsPanel, { ACCENTS, type AccentId } from "../tools/SettingsPanel";
 
 interface AppProps {
@@ -14,7 +11,7 @@ interface AppProps {
 }
 
 export default function App({ onRequestClose }: AppProps) {
-  const [activeTool, setActiveTool] = useState<ToolId | null>("inspector");
+  const [activeTool, setActiveTool] = useState<ToolId | null>("launcher");
   const [accent, setAccent] = useState<AccentId>(
     () => (localStorage.getItem("wdp-accent") as AccentId) || "aurora",
   );
@@ -37,7 +34,9 @@ export default function App({ onRequestClose }: AppProps) {
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setActiveTool((cur) => {
-          const ids = TOOLS.map((t) => t.id);
+          const ids = TOOLS.filter((t) => t.category !== "Shell").map(
+            (t) => t.id,
+          );
           const idx = cur ? ids.indexOf(cur) : -1;
           return ids[(idx + 1) % ids.length];
         });
@@ -61,6 +60,7 @@ export default function App({ onRequestClose }: AppProps) {
   }, [accent]);
 
   const tool = TOOLS.find((t) => t.id === activeTool) ?? null;
+  const ToolComponent = tool ? TOOL_COMPONENTS[tool.id] : undefined;
 
   return (
     <div className="font-ui">
@@ -74,13 +74,9 @@ export default function App({ onRequestClose }: AppProps) {
           key={tool.id}
           tool={tool}
           onClose={() => setActiveTool(null)}
-          wide={tool.id === "responsive"}
+          wide={tool.wide === true}
         >
-          {tool.id === "inspector" && <CssInspector active />}
-          {tool.id === "responsive" && <ResponsiveViewer />}
-          {tool.id === "palette" && <ColorPalette />}
-          {tool.id === "assets" && <AssetExplorer />}
-          {tool.id === "typography" && <TypographyAudit />}
+          {tool.id === "launcher" && <Launcher onLaunch={setActiveTool} />}
           {tool.id === "settings" && (
             <SettingsPanel
               accent={accent}
@@ -88,6 +84,7 @@ export default function App({ onRequestClose }: AppProps) {
               onQuitOverlay={onRequestClose}
             />
           )}
+          {ToolComponent && <ToolComponent />}
         </FloatingPanel>
       )}
     </div>

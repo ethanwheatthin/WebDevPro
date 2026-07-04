@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "WebDev Pro",
-  "version": "0.1.0",
-  "description": "All-in-one web development multi-tool: CSS inspector, responsive viewer, color palette, asset explorer, and typography audit.",
+  "version": "0.2.0",
+  "description": "All-in-one web development multi-tool: 50+ tools including CSS inspector, responsive viewer, color picker, screenshots, page ruler, web scraper, SEO audit, API tester and more.",
   "action": {
     "default_title": "Toggle WebDev Pro"
   },
@@ -18,7 +18,14 @@
       "all_frames": false
     }
   ],
-  "permissions": ["storage", "declarativeNetRequest"],
+  "permissions": [
+    "storage",
+    "declarativeNetRequest",
+    "activeTab",
+    "tabs",
+    "cookies",
+    "browsingData"
+  ],
   "host_permissions": ["<all_urls>"],
   "declarative_net_request": {
     "rule_resources": [

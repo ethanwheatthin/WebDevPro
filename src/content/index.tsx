@@ -62,3 +62,14 @@ function toggle() {
 chrome.runtime.onMessage.addListener((message) => {
   if (message?.type === "WDP_TOGGLE") toggle();
 });
+
+// Re-apply Dark Mode on load for sites the user persisted it on.
+chrome.storage?.local
+  ?.get("wdp-dark-domains")
+  .then((r) => {
+    const domains = r?.["wdp-dark-domains"];
+    if (Array.isArray(domains) && domains.includes(location.hostname)) {
+      void import("../tools/DarkMode").then(({ applyDarkMode }) => applyDarkMode(true));
+    }
+  })
+  .catch(() => {});
