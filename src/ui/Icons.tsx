@@ -526,6 +526,20 @@ export const LockIcon = (p: IconProps) => (
   </svg>
 );
 
+export const ChevronRightIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M9 5l7 7-7 7" />
+  </svg>
+);
+
+export const AnchorIcon = (p: IconProps) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="6.5" r="2" />
+    <path d="M12 8.5v11M7 11.5H5.5c.4 3.3 3.2 5.5 6.5 5.5s6.1-2.2 6.5-5.5H17" />
+    <path d="M9 8.5h6" />
+  </svg>
+);
+
 export const EyeIcon = (p: IconProps) => (
   <svg {...base(p)}>
     <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />

@@ -1,13 +1,15 @@
 import { useState, type ReactNode } from "react";
 import { useDraggable } from "../hooks/useDraggable";
-import { PinIcon, XIcon } from "./Icons";
-import type { ToolDef } from "./registry";
+import { PinIcon, AnchorIcon, XIcon } from "./Icons";
+import { MAX_TOOLBAR_TOOLS, type ToolDef, type ToolId } from "./registry";
 
 interface FloatingPanelProps {
   tool: ToolDef;
   onClose: () => void;
   wide?: boolean;
   children: ReactNode;
+  pinnedTools: ToolId[];
+  onTogglePin: (id: ToolId) => void;
 }
 
 const isMac =
@@ -18,14 +20,20 @@ export default function FloatingPanel({
   onClose,
   wide = false,
   children,
+  pinnedTools,
+  onTogglePin,
 }: FloatingPanelProps) {
   const { pos, onDragHandlePointerDown } = useDraggable({
     x: wide ? 80 : Math.max(window.innerWidth - 460, 24),
     y: wide ? 48 : 80,
   });
-  // Pinned (default) = fixed: stays put while the page scrolls underneath.
+  // Viewport-pinned (default) = fixed: stays put while the page scrolls underneath.
   // Unpinned = absolute: the panel scrolls away with the document.
   const [pinned, setPinned] = useState(true);
+
+  const isShell = tool.category === "Shell";
+  const isToolbarPinned = pinnedTools.includes(tool.id);
+  const canPin = !isToolbarPinned && pinnedTools.length >= MAX_TOOLBAR_TOOLS;
 
   const Icon = tool.icon;
 
@@ -54,16 +62,38 @@ export default function FloatingPanel({
         </span>
         <span className="wdp-status-dot" aria-hidden />
         <div className="ml-auto flex items-center gap-1">
+          {!isShell && (
+            <button
+              title={
+                isToolbarPinned
+                  ? "Remove from toolbar"
+                  : canPin
+                  ? `Toolbar full (${MAX_TOOLBAR_TOOLS}/${MAX_TOOLBAR_TOOLS}) — remove another first`
+                  : "Pin to toolbar"
+              }
+              onClick={() => !canPin && onTogglePin(tool.id)}
+              disabled={canPin}
+              className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
+                isToolbarPinned
+                  ? "wdp-accent-text bg-white/[0.06]"
+                  : canPin
+                  ? "cursor-not-allowed text-mist-500/40"
+                  : "text-mist-500 hover:text-mist-300 hover:bg-white/5"
+              }`}
+            >
+              <PinIcon size={14} />
+            </button>
+          )}
           <button
-            title={pinned ? "Unpin (scroll with page)" : "Pin to viewport"}
+            title={pinned ? "Unpin (scroll with page)" : "Anchor to viewport"}
             onClick={() => setPinned((p) => !p)}
             className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
               pinned
-                ? "wdp-accent-text bg-white/[0.06]"
+                ? "text-mist-400 bg-white/[0.04]"
                 : "text-mist-500 hover:text-mist-300 hover:bg-white/5"
             }`}
           >
-            <PinIcon size={14} />
+            <AnchorIcon size={14} />
           </button>
           <button
             title="Close"

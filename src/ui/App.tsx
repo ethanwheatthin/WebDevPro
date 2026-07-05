@@ -3,11 +3,19 @@ import { HOST_ID } from "../content/index";
 import Toolbar from "./Toolbar";
 import FloatingPanel from "./FloatingPanel";
 import Launcher from "./Launcher";
-import { TOOLS, TOOL_COMPONENTS, type ToolId } from "./registry";
+import { TOOLS, TOOL_COMPONENTS, DEFAULT_PINNED_TOOLS, MAX_TOOLBAR_TOOLS, type ToolId } from "./registry";
 import SettingsPanel, { ACCENTS, type AccentId } from "../tools/SettingsPanel";
 
 interface AppProps {
   onRequestClose: () => void;
+}
+
+function loadPinnedTools(): ToolId[] {
+  try {
+    const stored = localStorage.getItem("wdp-pinned-tools");
+    if (stored) return JSON.parse(stored) as ToolId[];
+  } catch { /* ignore */ }
+  return DEFAULT_PINNED_TOOLS;
 }
 
 export default function App({ onRequestClose }: AppProps) {
@@ -15,6 +23,7 @@ export default function App({ onRequestClose }: AppProps) {
   const [accent, setAccent] = useState<AccentId>(
     () => (localStorage.getItem("wdp-accent") as AccentId) || "aurora",
   );
+  const [pinnedTools, setPinnedTools] = useState<ToolId[]>(loadPinnedTools);
 
   const pickAccent = useCallback((id: AccentId) => {
     setAccent(id);
@@ -23,6 +32,16 @@ export default function App({ onRequestClose }: AppProps) {
     } catch {
       /* storage may be blocked on some pages */
     }
+  }, []);
+
+  const togglePin = useCallback((id: ToolId) => {
+    setPinnedTools((prev) => {
+      const next = prev.includes(id)
+        ? prev.filter((x) => x !== id)
+        : prev.length < MAX_TOOLBAR_TOOLS ? [...prev, id] : prev;
+      try { localStorage.setItem("wdp-pinned-tools", JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
   }, []);
 
   // Esc closes the active tool (unless a tool consumed it in capture phase),
@@ -67,6 +86,7 @@ export default function App({ onRequestClose }: AppProps) {
       <Toolbar
         activeTool={activeTool}
         onSelect={(id) => setActiveTool((cur) => (cur === id ? null : id))}
+        pinnedTools={pinnedTools}
       />
 
       {tool && (
@@ -75,6 +95,8 @@ export default function App({ onRequestClose }: AppProps) {
           tool={tool}
           onClose={() => setActiveTool(null)}
           wide={tool.wide === true}
+          pinnedTools={pinnedTools}
+          onTogglePin={togglePin}
         >
           {tool.id === "launcher" && <Launcher onLaunch={setActiveTool} />}
           {tool.id === "settings" && (
@@ -82,6 +104,8 @@ export default function App({ onRequestClose }: AppProps) {
               accent={accent}
               onAccentChange={pickAccent}
               onQuitOverlay={onRequestClose}
+              pinnedTools={pinnedTools}
+              onTogglePin={togglePin}
             />
           )}
           {ToolComponent && <ToolComponent />}

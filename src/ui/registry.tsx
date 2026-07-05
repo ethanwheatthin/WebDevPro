@@ -260,5 +260,20 @@ export const TOOL_COMPONENTS: Record<ToolId, ComponentType> = {
   stripe: StripeAnalytics,
 };
 
-/** Tools shown as icons on the pill toolbar (everything except the shell). */
-export const TOOLBAR_TOOLS = () => TOOLS.filter((t) => t.category !== "Shell");
+export const MAX_TOOLBAR_TOOLS = 15;
+
+/** First MAX_TOOLBAR_TOOLS non-shell tool IDs used as the default toolbar. */
+export const DEFAULT_PINNED_TOOLS: ToolId[] = TOOLS
+  .filter((t) => t.category !== "Shell")
+  .slice(0, MAX_TOOLBAR_TOOLS)
+  .map((t) => t.id);
+
+/**
+ * Resolve an ordered list of pinned tool IDs into full ToolDef objects,
+ * capped at MAX_TOOLBAR_TOOLS. Shell tools are never included.
+ */
+export const TOOLBAR_TOOLS = (pinnedIds: ToolId[]): ToolDef[] =>
+  pinnedIds
+    .slice(0, MAX_TOOLBAR_TOOLS)
+    .map((id) => TOOLS.find((t) => t.id === id && t.category !== "Shell"))
+    .filter((t): t is ToolDef => t !== undefined);
